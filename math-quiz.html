@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>小小数学家 🌟</title>
+<style>
+  :root{
+    --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","微软雅黑",sans-serif;
+    --q1:#FF6B6B;--q1l:#FFE8E8;--q1d:#CC4444;
+    --q2:#FF9F43;--q2l:#FFF3E0;--q2d:#CC7A00;
+    --q3:#26C281;--q3l:#E0FFF5;--q3d:#1A8A5A;
+    --q4:#5B8CFF;--q4l:#E8EEFF;--q4d:#2D5BE0;
+    --q5:#C56BFF;--q5l:#F5E8FF;--q5d:#9233CC;
+    --text:#2D2D2D;--gray:#8A8A8A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:var(--font);background:#FFFDF8;min-height:100vh;overflow-x:hidden}
+
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:200;background:white;
+    padding:10px 14px 9px;box-shadow:0 2px 14px rgba(0,0,0,.08);
+    display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .topbar-title{font-size:13px;font-weight:900;color:var(--text);white-space:nowrap}
+  .star-row{display:flex;gap:3px;flex:1;justify-content:center}
+  .star{font-size:19px;display:inline-block;transition:transform .3s}
+  @keyframes starPop{0%{transform:scale(1)}45%{transform:scale(1.8)rotate(25deg)}100%{transform:scale(1)}}
+  .star.earned{animation:starPop .5s ease}
+  .btn-new{font-family:var(--font);font-size:11px;font-weight:700;border:none;
+    border-radius:22px;padding:7px 10px;
+    background:linear-gradient(135deg,#FF9F43,#FF6B6B);color:white;
+    cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #b83030;
+    transition:transform .15s,box-shadow .15s;flex-shrink:0}
+  .btn-new:active{transform:translateY(2px);box-shadow:0 1px 0 #b83030}
+
+  .progress-bar{position:fixed;top:54px;left:0;right:0;z-index:100;background:white;
+    padding:7px 20px 8px;display:flex;justify-content:center;gap:10px;
+    border-bottom:2px solid #F0EDE8}
+  .dot{width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:all .25s;border:3px solid #E0DBD5;color:#C0B8B0;background:white}
+  .dot.active{border-color:var(--cur,#888);color:var(--cur,#888);transform:scale(1.18)}
+  .dot.done{color:white}
+
+  .cards-wrapper{margin-top:102px;overflow:hidden}
+  .card{display:none;min-height:calc(100vh - 102px);padding:16px 15px 56px;
+    animation:slideIn .38s cubic-bezier(.34,1.4,.64,1) both}
+  .card.active{display:block}
+  @keyframes slideIn{from{opacity:0;transform:translateX(42px)scale(.97)}to{opacity:1;transform:none}}
+
+  .q-card{border-radius:24px;padding:20px 16px 16px;margin-bottom:13px;position:relative;overflow:hidden}
+  .q-num{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;opacity:.5;margin-bottom:5px}
+  .q-text{font-size:18px;font-weight:700;line-height:1.65;color:var(--text)}
+  .q-emoji{position:absolute;top:-4px;right:8px;font-size:54px;opacity:.12;pointer-events:none;transform:rotate(-12deg)}
+
+  .scene{border-radius:18px;padding:14px 10px;margin-bottom:13px;background:white;
+    border:2px solid rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;gap:7px}
+  .scene-label{font-size:11px;font-weight:700;opacity:.4;letter-spacing:.8px;text-transform:uppercase}
+
+  /* 人物排队 */
+  .people-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+  .person{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .person-emoji{font-size:27px;line-height:1}
+  .person-tag{font-size:9px;font-weight:800;border-radius:20px;padding:2px 7px;color:white;white-space:nowrap}
+  .person-dot{width:7px;height:7px;border-radius:50%;background:#E0DBD5;margin-top:2px}
+
+  /* 物品格 */
+  .blocks-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+  .block{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+    justify-content:center;font-size:20px;border:3px solid;background:white}
+
+  /* 数字格子 */
+  .number-line{display:flex;align-items:center;padding:3px 0;width:100%;justify-content:center;flex-wrap:wrap;gap:2px}
+  .nl-cell{min-width:38px;height:38px;border:2.5px solid;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0}
+  .nl-dot{width:7px;height:7px;border-radius:50%;background:#E0DBD5;flex-shrink:0;margin:0 1px}
+
+  /* 天平 */
+  .scale-wrap{display:flex;align-items:flex-end;gap:10px;padding:5px 0}
+  .scale-side{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .scale-plate{background:white;border:3px solid;border-radius:14px;padding:7px 10px;
+    min-width:64px;display:flex;justify-content:center;gap:3px;flex-wrap:wrap;
+    font-size:20px;line-height:1.4;text-align:center}
+
+  /* 身高柱 */
+  .height-bar-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-end;padding:6px 0}
+  .height-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .height-bar{width:34px;border-radius:8px 8px 3px 3px}
+  .height-lbl{font-size:10px;font-weight:700;text-align:center}
+
+  /* 时钟图 */
+  .clock-wrap{display:flex;gap:18px;justify-content:center;align-items:center;padding:4px 0;flex-wrap:wrap}
+  .clock-face{width:72px;height:72px;border-radius:50%;border:4px solid;
+    display:flex;align-items:center;justify-content:center;background:white;
+    font-size:11px;font-weight:800;position:relative;flex-shrink:0}
+  .clock-hands{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+
+  /* 填空格子 */
+  .fill-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;font-size:22px;font-weight:800}
+  .fill-box{width:44px;height:44px;border-radius:12px;border:3px dashed;
+    display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--text)}
+  .fill-op{font-size:20px;font-weight:800;color:var(--gray)}
+
+  /* 答题区 */
+  .answer-area{display:flex;flex-direction:column;gap:10px;margin-bottom:11px}
+  .answer-input{font-family:var(--font);font-size:22px;font-weight:800;
+    border:3px solid #E0DBD5;border-radius:16px;padding:13px 14px;background:white;
+    color:var(--text);outline:none;text-align:center;width:100%;
+    transition:border-color .2s,box-shadow .2s}
+  .answer-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-faint)}
+  .answer-input.correct{border-color:#26C281;background:#E0FFF5}
+  .answer-input.wrong{border-color:#FF6B6B;background:#FFE8E8;animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+  .answer-input::placeholder{color:#C0B8B0}
+
+  .mcq-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .mcq-btn{font-family:var(--font);font-size:16px;font-weight:700;
+    border:3px solid #E0DBD5;border-radius:16px;padding:13px 5px;background:white;
+    color:var(--text);cursor:pointer;transition:all .2s;text-align:center;line-height:1.4}
+  .mcq-btn:active{transform:scale(.95)}
+  .mcq-btn.correct{border-color:#26C281;background:#E0FFF5;color:#1A8A5A}
+  .mcq-btn.wrong-ans{border-color:#FF6B6B;background:#FFE8E8;color:#CC4444;animation:shake .35s}
+  .mcq-btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+  .btn-row{display:flex;gap:9px}
+  .btn-submit{font-family:var(--font);font-size:15px;font-weight:700;border:none;
+    border-radius:16px;padding:13px 0;flex:1;background:var(--accent);color:white;
+    cursor:pointer;box-shadow:0 4px 0 var(--accent-dark);transition:transform .15s,box-shadow .15s}
+  .btn-submit:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-dark)}
+  .btn-hint{font-family:var(--font);font-size:13px;font-weight:700;
+    border:3px solid #E0DBD5;border-radius:16px;padding:13px 12px;background:white;
+    color:var(--gray);cursor:pointer;white-space:nowrap}
+  .btn-hint:active{background:#F5F0EB}
+  .btn-hint.full{width:100%}
+
+  /* 鼓励横幅 */
+  .enc-banner{border-radius:16px;padding:12px 14px;margin-bottom:10px;
+    display:none;align-items:center;gap:11px}
+  .enc-banner.show{display:flex;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+  .enc-icon{font-size:30px;flex-shrink:0;display:inline-block}
+  .enc-icon.bounce{animation:iconBounce .65s ease infinite alternate}
+  @keyframes iconBounce{from{transform:translateY(0)scale(1)}to{transform:translateY(-6px)scale(1.12)}}
+  .enc-main{font-size:15px;font-weight:800;display:block}
+  .enc-sub{font-size:12px;font-weight:600;opacity:.75;display:block;margin-top:2px}
+
+  /* 解析 */
+  .explanation{border-radius:18px;padding:15px 13px;margin-top:10px;
+    display:none;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);border:2px solid}
+  .explanation.show{display:block}
+  .exp-title{font-size:12px;font-weight:800;letter-spacing:.5px;margin-bottom:8px;opacity:.6}
+  .steps{display:flex;flex-direction:column;gap:7px}
+  .step{display:flex;align-items:flex-start;gap:9px;background:white;
+    border-radius:11px;padding:9px 11px;font-size:13px;font-weight:600;color:var(--text);line-height:1.5}
+  .step-num{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;
+    align-items:center;justify-content:center;font-size:11px;font-weight:900;color:white;margin-top:1px}
+  .exp-vis{background:white;border-radius:10px;padding:10px;margin-top:8px;
+    font-size:14px;font-weight:700;text-align:center;line-height:2}
+
+  @keyframes popIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+
+  .btn-next{font-family:var(--font);font-size:15px;font-weight:700;border:none;
+    border-radius:16px;width:100%;padding:15px;margin-top:11px;
+    background:var(--accent);color:white;cursor:pointer;display:none;
+    box-shadow:0 4px 0 var(--accent-dark);transition:transform .15s;
+    animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+  .btn-next.show{display:block}
+  .btn-next:active{transform:translateY(2px)}
+
+  /* 完成页 */
+  #finish{display:none;min-height:calc(100vh - 102px);padding:32px 18px;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:13px}
+  #finish.active{display:flex}
+  .f-emoji{font-size:74px;animation:fBounce .9s infinite alternate}
+  @keyframes fBounce{from{transform:translateY(0)scale(1)}to{transform:translateY(-15px)scale(1.07)}}
+  .f-title{font-size:24px;font-weight:900;color:var(--text)}
+  .f-sub{font-size:14px;font-weight:600;color:var(--gray);line-height:1.6;max-width:280px}
+  .f-stars{font-size:36px;letter-spacing:4px}
+  .badges-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .badge{background:white;border-radius:16px;padding:8px 13px;font-size:12px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;align-items:center;gap:5px;border:2px solid #F0EDE8}
+  .btn-finish-row{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px;margin-top:4px}
+  .btn-restart{font-family:var(--font);font-size:15px;font-weight:700;border:none;
+    border-radius:16px;padding:15px;width:100%;color:white;cursor:pointer;transition:transform .15s}
+  .btn-restart:active{transform:translateY(2px)}
+
+  /* 彩纸 */
+  .cf{position:fixed;width:9px;height:9px;top:-10px;border-radius:2px;
+    pointer-events:none;animation:cfFall linear forwards;z-index:999}
+  @keyframes cfFall{to{transform:translateY(110vh)rotate(720deg);opacity:0}}
+
+  /* 弹窗 */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:900;
+    display:none;align-items:flex-end;justify-content:center}
+  .modal-overlay.open{display:flex;animation:fadeIn .2s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{background:white;border-radius:28px 28px 0 0;padding:28px 22px 40px;
+    text-align:center;width:100%;max-width:480px;
+    animation:slideUp .3s cubic-bezier(.34,1.3,.64,1)}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-handle{width:36px;height:4px;background:#E0DBD5;border-radius:4px;margin:0 auto 18px}
+  .modal-emoji{font-size:52px;margin-bottom:8px}
+  .modal-title{font-size:19px;font-weight:900;color:var(--text);margin-bottom:5px}
+  .modal-sub{font-size:13px;font-weight:600;color:var(--gray);line-height:1.55;margin-bottom:20px}
+  .modal-btns{display:flex;gap:10px}
+  .modal-confirm{font-family:var(--font);font-size:15px;font-weight:700;border:none;
+    border-radius:16px;padding:14px 0;flex:1;
+    background:linear-gradient(135deg,#FF9F43,#FF6B6B);color:white;cursor:pointer;box-shadow:0 3px 0 #b83030}
+  .modal-cancel{font-family:var(--font);font-size:14px;font-weight:600;
+    border:3px solid #E0DBD5;border-radius:16px;padding:14px 0;flex:1;
+    background:white;color:var(--gray);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">吴宣辰，你是数学小王子🤴</div>
+  <div class="star-row">
+    <span class="star" id="s1">⭐</span><span class="star" id="s2">⭐</span>
+    <span class="star" id="s3">⭐</span><span class="star" id="s4">⭐</span>
+    <span class="star" id="s5">⭐</span>
+  </div>
+  <button class="btn-new" onclick="openModal()">换一套题 🎲</button>
+</div>
+
+<div class="progress-bar">
+  <div class="dot active" style="--cur:#FF6B6B" onclick="goTo(0)">1</div>
+  <div class="dot" onclick="goTo(1)">2</div>
+  <div class="dot" onclick="goTo(2)">3</div>
+  <div class="dot" onclick="goTo(3)">4</div>
+  <div class="dot" onclick="goTo(4)">5</div>
+</div>
+
+<div class="cards-wrapper" id="cardsWrapper"></div>
+
+<div id="finish">
+  <div class="f-emoji" id="f-emoji">🏆</div>
+  <div class="f-title" id="f-title"></div>
+  <div class="f-stars" id="f-stars"></div>
+  <div class="badges-row" id="f-badges"></div>
+  <div class="f-sub" id="f-sub"></div>
+  <div class="btn-finish-row">
+    <button class="btn-restart" style="background:linear-gradient(135deg,#FF9F43,#FF6B6B);box-shadow:0 4px 0 #b83030" onclick="openModal()">换一套新题 🎲</button>
+    <button class="btn-restart" style="background:linear-gradient(135deg,#26C281,#5B8CFF);box-shadow:0 4px 0 #1A8A5A" onclick="restartSame()">再做一遍 🔄</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-emoji">🎲</div>
+    <div class="modal-title">要换一套新题目吗？</div>
+    <div class="modal-sub">当前进度会清空哦～<br>换完题继续加油！💪</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">再想想</button>
+      <button class="modal-confirm" onclick="pickNewSet()">换题！出发！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  工具函数
+// ═══════════════════════════════════════════════════════
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mcqOpts(ans,pool,n=4){
+  // 保证答案在内，从pool中补足
+  const set=new Set([ans]);
+  const extra=shuffle(pool.filter(x=>x!==ans));
+  for(const v of extra){if(set.size>=n)break;set.add(v);}
+  return shuffle([...set]);
+}
+
+const KIDS_F=['小红','小芳','小美','小云','小欣','小敏','小丽'];
+const KIDS_M=['小明','小华','小强','小亮','小杰','小乐','小龙'];
+const KIDS_E_F=['👧','👧','👧'];
+const KIDS_E_M=['👦','👦','🧒'];
+const FRUITS=['🍎','🍊','🍋','🍇','🍓','🍑','🍒','🍌','🍉','🍈'];
+const ANIMALS=['🐶','🐱','🐰','🐻','🐼','🐨','🐯','🦊','🐸','🐧'];
+
+// ═══════════════════════════════════════════════════════
+//  题库：10种题型，每种10题
+// ═══════════════════════════════════════════════════════
+
+// ─── 1. 排队问题（已知位置求总数）───
+function makeQueue_total(){
+  // frontPos from 2..5, backPos from 2..6, total = f+b-1, keep total<=10
+  let f,b,total;
+  do{f=rnd(2,5);b=rnd(2,6);total=f+b-1;}while(total>10||total<5);
+  const name=pick([...KIDS_F,...KIDS_M]);
+  const isFemale=KIDS_F.includes(name);
+  const emoji=isFemale?'👧':'👦';
+  return{
+    type:'queue_total', color:'q1', emoji:'🧒',
+    text:`<b>${name}</b>在队伍里从前面数排第 <b>${f}</b> 位，从后面数排第 <b>${b}</b> 位，队伍里一共有多少人？`,
+    frontPos:f, backPos:b, name, nameEmoji:emoji, total,
+    answer:total,
+    steps:[`${name}前面：${f} − 1 = <b>${f-1}</b> 人`,`${name}后面：${b} − 1 = <b>${b-1}</b> 人`,`总共 = ${f-1} + 1 + ${b-1} = <b>${total} 人</b> 🎉`],
+    expVis:`前面${f-1}人 + ${name}1人 + 后面${b-1}人 = <b>${total}人</b>`
+  };
+}
+
+// ─── 2. 排队问题（已知总数和一边求另一边）───
+function makeQueue_side(){
+  const total=rnd(6,10);
+  const frontPos=rnd(2,total-2);
+  const backPos=total-frontPos+1;
+  const askFront=Math.random()>0.5;
+  const name=pick([...KIDS_F,...KIDS_M]);
+  const isFemale=KIDS_F.includes(name);
+  const emoji=isFemale?'👧':'👦';
+  if(askFront){
+    return{
+      type:'queue_side', color:'q1', emoji:'🧒',
+      text:`队伍里共有 <b>${total}</b> 人，<b>${name}</b>从后面数排第 <b>${backPos}</b> 位，那她/他从前面数排第几位？`,
+      frontPos, backPos, name, nameEmoji:emoji, total,
+      answer:frontPos,
+      steps:[`总人数 = ${total}`,`从后数第${backPos}位，后面有 ${backPos-1} 人`,`从前数 = ${total} − ${backPos-1} − 1 + 1 = <b>${frontPos}</b> 位`],
+      expVis:`${total} − (${backPos}−1) = <b>${frontPos}</b>`
+    };
+  } else {
+    return{
+      type:'queue_side', color:'q1', emoji:'🧒',
+      text:`队伍里共有 <b>${total}</b> 人，<b>${name}</b>从前面数排第 <b>${frontPos}</b> 位，那她/他从后面数排第几位？`,
+      frontPos, backPos, name, nameEmoji:emoji, total,
+      answer:backPos,
+      steps:[`总人数 = ${total}`,`从前数第${frontPos}位，前面有 ${frontPos-1} 人`,`从后数 = ${total} − ${frontPos-1} − 1 + 1 = <b>${backPos}</b> 位`],
+      expVis:`${total} − (${frontPos}−1) = <b>${backPos}</b>`
+    };
+  }
+}
+
+// ─── 3. 平均分 ───
+function makeDivide(){
+  const parts=pick([2,3,4,5]);
+  const each=rnd(2,6);
+  const total=parts*each;
+  const fruit=pick(FRUITS);
+  const kidEmojis=['👧','👦','👧','👦','🧒'];
+  return{
+    type:'divide', color:'q2', emoji:'🍎',
+    text:`有 <b>${total}</b> 个${fruit}，平均分给 <b>${parts}</b> 个小朋友，每人能得到几个？`,
+    total, parts, each, fruit, kidEmojis,
+    answer:each,
+    opts:mcqOpts(each,[1,2,3,4,5,6,7,8]),
+    steps:[`把${fruit}一个一个轮流发给${parts}人`,`每轮每人1个，共发${each}轮`,`${total} ÷ ${parts} = <b>${each} 个</b>`],
+    expVis:`${total} ÷ ${parts} = <b>${each}</b>`
+  };
+}
+
+// ─── 4. 数字规律（等差：+N）───
+function makePatternAdd(){
+  const step=pick([2,3,4,5,10]);
+  const start=rnd(1,10);
+  const len=4;
+  const seq=Array.from({length:len},(_,i)=>start+i*step);
+  const answer=start+len*step;
+  return{
+    type:'pattern', color:'q3', emoji:'🔢',
+    text:`找规律，问号是什么数？<br><b>${seq.join('，')}，？</b>`,
+    seq, answer, step,
+    steps:[`${seq[1]}−${seq[0]}=${step}，${seq[2]}−${seq[1]}=${step}，每次 <b>+${step}</b>`,`按规律继续`,`${seq[len-1]} + ${step} = <b>${answer}</b> 🎯`],
+    expVis: seq.concat(answer).map((n,j,a)=>j<a.length-1?`<b>${n}</b> +${step}▸`:
+      `<span style="background:#FFD700;color:#333;border-radius:6px;padding:2px 7px"><b>${n}</b> ⭐</span>`).join(' ')
+  };
+}
+
+// ─── 5. 数字规律（前两项之和）───
+function makePatternFib(){
+  const a=rnd(1,4), b=rnd(2,6);
+  const seq=[a,b,a+b,a+2*b,2*a+3*b];// Fibonacci-like
+  const answer=seq[4];
+  const disp=seq.slice(0,4);
+  return{
+    type:'pattern', color:'q3', emoji:'🔢',
+    text:`找规律，问号是什么数？<br><b>${disp.join('，')}，？</b>`,
+    seq:disp, answer,
+    isFib:true,
+    steps:[`${disp[0]}+${disp[1]}=${disp[2]}（前两个相加得第三个）`,`${disp[1]}+${disp[2]}=${disp[3]}（前两个相加得第四个）`,`${disp[2]}+${disp[3]}=${answer} → <b>${answer}</b> 🎯`],
+    expVis:`${disp[2]}+${disp[3]} = <b>${answer}</b>`
+  };
+}
+
+// ─── 6. 天平推理 ───
+function makeBalance(){
+  // 形如：A个🍊 + B个🍋 = C个🍋 => 1🍊 = X个🍋
+  const x=rnd(2,4); // 1个左边水果 = x个右边水果
+  const aCount=rnd(1,3);
+  const bCount=rnd(1,3);
+  const cCount=aCount*x+bCount;
+  const f1=pick(FRUITS), f2=pick(FRUITS.filter(f=>f!==f1));
+  const leftText=`${f1.repeat(aCount)}<br>${f2.repeat(bCount)}`;
+  const rightText=f2.repeat(cCount);
+  const visRight=cCount<=6?f2.repeat(cCount):f2.repeat(3)+'<br>'+f2.repeat(cCount-3);
+  return{
+    type:'balance', color:'q4', emoji:'⚖️',
+    text:`天平左边有 <b>${aCount}个${f1} + ${bCount}个${f2}</b>，右边有 <b>${cCount}个${f2}</b>，天平平衡。那么 1个${f1} 等于几个${f2}？`,
+    left:leftText, right:visRight, f1, f2, aCount, bCount, cCount, x,
+    answer:x,
+    opts:mcqOpts(x,[1,2,3,4,5]),
+    steps:[`左=右：${aCount}个${f1} + ${bCount}个${f2} = ${cCount}个${f2}`,`两边各减去${bCount}个${f2}：${aCount}个${f1} = ${cCount-bCount}个${f2}`,`1个${f1} = ${cCount-bCount} ÷ ${aCount} = <b>${x}个${f2}</b> 🎉`],
+    expVis:`${aCount}${f1}+${bCount}${f2}=${cCount}${f2}<br>➜ ${aCount}${f1}=${cCount-bCount}${f2}<br>➜ 1${f1}=<b>${x}${f2}</b> ✅`
+  };
+}
+
+// ─── 7. 身高/年龄排序 ───
+function makeHeight(){
+  const names3=[pick(KIDS_M),pick(KIDS_F),pick(KIDS_M.concat(KIDS_F))];
+  // 去重
+  while(new Set(names3).size<3){names3[2]=pick(KIDS_M.concat(KIDS_F));}
+  const emojis=names3.map(n=>KIDS_F.includes(n)?'👧':'👦');
+  const hs=[68,46,26];
+  const isHeight=Math.random()>0.3;
+  const attr=isHeight?'高':'重';
+  const attrLabel=isHeight?'身高':'体重';
+  // A>B>C
+  const [A,B,C]=[names3[0],names3[1],names3[2]];
+  const [eA,eB,eC]=[emojis[0],emojis[1],emojis[2]];
+  // ask direction
+  const askSmall=Math.random()>0.4; // ask smallest (pos1 in ascending)
+  const target=askSmall?C:A;
+  const targetEmoji=askSmall?eC:eA;
+  const pos=askSmall?1:3;
+  const direction=askSmall?'矮到高':'高到矮';
+  return{
+    type:'height', color:'q5', emoji:'🏅',
+    text:`${A}比${B}<b>${attr}</b>，${B}比${C}<b>${attr}</b>。从<b>${direction}</b>排列，${target}排第几位？`,
+    kids:[{name:A,emoji:eA,h:hs[0]},{name:B,emoji:eB,h:hs[1]},{name:C,emoji:eC,h:hs[2]}],
+    target, targetEmoji, targetPos:pos, attr, direction, A, B, C, eA, eB, eC,
+    answer:pos,
+    opts:[1,2,3], optLabels:['第 1 位 🥇','第 2 位 🥈','第 3 位 🥉'],
+    steps:[
+      `已知：${A} > ${B} > ${C}（从${attr}到矮/轻）`,
+      `"从${direction}"排列：${askSmall?'顺序反过来':'顺序不变'}`,
+      askSmall?`${C}第1 → ${B}第2 → ${A}第3 ✅`:`${A}第1 → ${B}第2 → ${C}第3 ✅`
+    ],
+    expVis: askSmall
+      ? `${eC}${C}(第1) → ${eB}${B}(第2) → ${eA}${A}(第3)`
+      : `${eA}${A}(第1) → ${eB}${B}(第2) → ${eC}${C}(第3)`
+  };
+}
+
+// ─── 8. 简单加减应用题 ───
+function makeWordCalc(){
+  const types=Math.random();
+  const fruit=pick(FRUITS);
+  const name1=pick(KIDS_F), name2=pick(KIDS_M);
+  if(types<0.33){
+    // 合并：A有X个，B有Y个，共几个
+    const x=rnd(3,10), y=rnd(3,10);
+    return{
+      type:'word', color:'q1', emoji:'🧮',
+      text:`${name1}有 <b>${x}</b> 个${fruit}，${name2}有 <b>${y}</b> 个${fruit}，两人一共有几个${fruit}？`,
+      answer:x+y,
+      calcVis:`${x} + ${y} = <b>${x+y}</b>`,
+      opts:mcqOpts(x+y,[x+y-2,x+y-1,x+y+1,x+y+2].filter(v=>v>0)),
+      steps:[`把两人的${fruit}加在一起`,`${x} + ${y} = <b>${x+y}</b> 个`],
+      expVis:`${x} + ${y} = <b>${x+y}</b> 🎉`
+    };
+  } else if(types<0.66){
+    // 差：A有X个，比B多Y个，B有几个
+    const b=rnd(3,9), diff=rnd(1,5);
+    const a=b+diff;
+    return{
+      type:'word', color:'q1', emoji:'🧮',
+      text:`${name1}有 <b>${a}</b> 个${fruit}，比${name2}多 <b>${diff}</b> 个，${name2}有几个${fruit}？`,
+      answer:b,
+      opts:mcqOpts(b,[b-1,b+1,b+diff,a]),
+      steps:[`${name1}多${diff}个，说明${name2}少${diff}个`,`${a} − ${diff} = <b>${b}</b> 个`],
+      expVis:`${a} − ${diff} = <b>${b}</b> 🎉`
+    };
+  } else {
+    // 剩余：共X个，吃了Y个，还剩几个
+    const total=rnd(8,15), eat=rnd(2,total-2);
+    return{
+      type:'word', color:'q1', emoji:'🧮',
+      text:`篮子里有 <b>${total}</b> 个${fruit}，小朋友吃了 <b>${eat}</b> 个，还剩几个？`,
+      answer:total-eat,
+      opts:mcqOpts(total-eat,[total-eat-1,total-eat+1,eat,total]),
+      steps:[`从总数里减去吃掉的数量`,`${total} − ${eat} = <b>${total-eat}</b> 个`],
+      expVis:`${total} − ${eat} = <b>${total-eat}</b> 🎉`
+    };
+  }
+}
+
+// ─── 9. 数图形（几何计数）───
+function makeCountShapes(){
+  const shape=pick(['⬜','⭕','🔺','💠','⬡']);
+  const shapeName={'⬜':'正方形','⭕':'圆形','🔺':'三角形','💠':'菱形','⬡':'六边形'}[shape];
+  // rows × cols grid, count specific
+  const rows=rnd(2,4), cols=rnd(2,5);
+  const total=rows*cols;
+  // show partial
+  const shown=Math.floor(total*0.6)+rnd(1,Math.floor(total*0.3));
+  const hidden=total-shown;
+  const scenario=pick([0,1,2]);
+  if(scenario===0){
+    return{
+      type:'shapes', color:'q2', emoji:'🔷',
+      text:`图中有几个${shapeName}？`,
+      rows, cols, shape, total, shown, hidden,
+      answer:total,
+      opts:mcqOpts(total,[total-2,total-1,total+1,total+2].filter(v=>v>0)),
+      steps:[`数一数每行有${cols}个`,`共有${rows}行`,`${rows} × ${cols} = <b>${total}</b> 个`],
+      expVis:`${rows} × ${cols} = <b>${total}</b>`
+    };
+  } else {
+    const extra=rnd(1,4);
+    const total2=total+extra;
+    return{
+      type:'shapes2', color:'q2', emoji:'🔷',
+      text:`图中有 <b>${total}</b> 个${shapeName}，又加入 <b>${extra}</b> 个，现在共有几个？`,
+      rows, cols, shape, total, extra, total2,
+      answer:total2,
+      opts:mcqOpts(total2,[total2-2,total2-1,total2+1,total2+2].filter(v=>v>0)),
+      steps:[`原来${total}个，又加入${extra}个`,`${total} + ${extra} = <b>${total2}</b> 个`],
+      expVis:`${total} + ${extra} = <b>${total2}</b>`
+    };
+  }
+}
+
+// ─── 10. 时间推理 ───
+function makeTime(){
+  const startH=rnd(7,15), startM=pick([0,15,30]);
+  const addM=pick([30,45,60,90]);
+  const endTotalM=startH*60+startM+addM;
+  const endH=Math.floor(endTotalM/60)%24, endM=endTotalM%60;
+  const fmtTime=(h,m)=>`${h}点${m===0?'整':m+'分'}`;
+  const period=startH<12?'上午':'下午';
+  return{
+    type:'time', color:'q3', emoji:'⏰',
+    text:`小明 <b>${period}${fmtTime(startH%12||12,startM)}</b> 开始做作业，做了 <b>${addM}分钟</b>，做完是几点几分？`,
+    startH, startM, addM, endH, endM,
+    answer:`${endH%12||12}:${String(endM).padStart(2,'0')}`,
+    answerNum:endH*100+endM,
+    isTime:true,
+    opts:mcqOpts(`${endH%12||12}:${String(endM).padStart(2,'0')}`,
+      [`${(endH+1)%12||12}:${String(endM).padStart(2,'0')}`,
+       `${endH%12||12}:${String((endM+15)%60).padStart(2,'0')}`,
+       `${(endH-1+12)%12||12}:${String(endM).padStart(2,'0')}`]),
+    steps:[`开始时间：${fmtTime(startH,startM)}`,`经过${addM}分钟`,`${startM} + ${addM} = ${startM+addM}分 → ${fmtTime(endH,endM)}`],
+    expVis:`${fmtTime(startH,startM)} + ${addM}分 = <b>${fmtTime(endH,endM)}</b>`
+  };
+}
+
+// ─── 11. 余数/分组 ───
+function makeGrouping(){
+  const groupSize=pick([2,3,4,5]);
+  const groups=rnd(2,5);
+  const leftover=rnd(1,groupSize-1);
+  const total=groups*groupSize+leftover;
+  const item=pick(FRUITS);
+  const container=pick(['碗','盘子','袋子','盒子']);
+  return{
+    type:'grouping', color:'q4', emoji:'📦',
+    text:`有 <b>${total}</b> 个${item}，每 <b>${groupSize}</b> 个放一个${container}，能放满 <b>几个</b>${container}，还剩几个？`,
+    total, groupSize, groups, leftover, item, container,
+    answer:groups, // 问能放满几个
+    answerRemainder:leftover,
+    isGrouping:true,
+    opts:mcqOpts(groups,[groups-1,groups+1,groups+2,Math.floor(total/groupSize)].filter(v=>v>0)),
+    steps:[`${total} ÷ ${groupSize} = ${groups} …… ${leftover}`,`能放满 <b>${groups}</b> 个${container}`,`还剩 <b>${leftover}</b> 个${item}`],
+    expVis:`${total} ÷ ${groupSize} = <b>${groups}</b> 个${container} 余 <b>${leftover}</b> 个`
+  };
+}
+
+// ─── 12. 数字规律（等差减）───
+function makePatternDesc(){
+  const step=pick([2,3,4,5]);
+  const start=rnd(step*4+2, step*4+12);
+  const seq=Array.from({length:4},(_,i)=>start-i*step);
+  const answer=start-4*step;
+  return{
+    type:'pattern', color:'q3', emoji:'🔢',
+    text:`找规律，问号是什么数？<br><b>${seq.join('，')}，？</b>`,
+    seq, answer, step:-step, isDesc:true,
+    steps:[`${seq[0]}−${seq[1]}=${step}，${seq[1]}−${seq[2]}=${step}，每次 <b>−${step}</b>`,`按规律继续递减`,`${seq[3]} − ${step} = <b>${answer}</b> 🎯`],
+    expVis: seq.concat(answer).map((n,j,a)=>j<a.length-1?`<b>${n}</b> −${step}▸`:
+      `<span style="background:#FFD700;color:#333;border-radius:6px;padding:2px 7px"><b>${n}</b> ⭐</span>`).join(' ')
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  题库分类（每类约8-10题，共100题）
+// ═══════════════════════════════════════════════════════
+const TYPE_MAKERS = [
+  // [生成函数, 权重]
+  [makeQueue_total,   2],
+  [makeQueue_side,    1],
+  [makeDivide,        2],
+  [makePatternAdd,    2],
+  [makePatternFib,    1],
+  [makePatternDesc,   1],
+  [makeBalance,       2],
+  [makeHeight,        2],
+  [makeWordCalc,      2],
+  [makeCountShapes,   1],
+  [makeTime,          1],
+  [makeGrouping,      1],
+];
+
+// 按权重构建 100 题题库
+const POOL = [];
+(function buildPool(){
+  const target=100;
+  // 展开权重
+  const weighted=[];
+  TYPE_MAKERS.forEach(([fn,w])=>{for(let i=0;i<w;i++)weighted.push(fn);});
+  // 循环生成
+  const perSlot=Math.ceil(target/weighted.length);
+  weighted.forEach(fn=>{
+    for(let i=0;i<perSlot&&POOL.length<target;i++) POOL.push(fn());
+  });
+  shuffle(POOL);
+})();
+
+// ═══════════════════════════════════════════════════════
+//  状态 & 选题
+// ═══════════════════════════════════════════════════════
+let currentSet=[], usedIndices=new Set();
+let earned=[false,false,false,false,false];
+let stars=0, cur=0, wrongCount=[0,0,0,0,0];
+
+const COLORS=['q1','q2','q3','q4','q5'];
+const HEX=['#FF6B6B','#FF9F43','#26C281','#5B8CFF','#C56BFF'];
+const LIGHTS=['#FFE8E8','#FFF3E0','#E0FFF5','#E8EEFF','#F5E8FF'];
+const DARKS=['#CC4444','#CC7A00','#1A8A5A','#2D5BE0','#9233CC'];
+
+// 每个题型的 type 标识（用于去重）
+const TYPE_IDS = [
+  'queue_total', 'queue_side', 'divide',
+  'pattern_add', 'pattern_fib', 'pattern_desc',
+  'balance', 'height', 'word', 'shapes', 'time', 'grouping'
+];
+
+// 给每道题打上 subtype 标签（在生成时就加）
+// 已在各 maker 函数的 type 字段体现，pattern 用 isDesc/isFib 区分
+function getSubtype(q){
+  if(q.type==='pattern'){
+    if(q.isFib) return 'pattern_fib';
+    if(q.isDesc) return 'pattern_desc';
+    return 'pattern_add';
+  }
+  return q.type;
+}
+
+function pickSet(){
+  // 12种题型，每次随机选5种不重复的，再从POOL里各选一道对应题
+  // 题型分组（queue_total/queue_side算同类排队，最多选1个）
+  const GROUPS = [
+    ['queue_total','queue_side'],   // 排队类
+    ['divide'],                     // 平均分
+    ['pattern_add','pattern_fib','pattern_desc'], // 规律
+    ['balance'],                    // 天平
+    ['height'],                     // 比较排序
+    ['word'],                       // 应用计算
+    ['shapes','shapes2'],           // 图形
+    ['time'],                       // 时间
+    ['grouping'],                   // 分组
+  ];
+  // 随机打乱分组，取前5组，每组随机选一个subtype
+  const shuffledGroups = shuffle([...GROUPS]).slice(0,5);
+  const wantedSubtypes = shuffledGroups.map(g=>pick(g));
+
+  const chosen=[];
+  wantedSubtypes.forEach(subtype=>{
+    // 从POOL里找匹配subtype且未用过的题
+    const candidates=POOL.map((q,idx)=>({q,idx}))
+      .filter(({q,idx})=>getSubtype(q)===subtype && !usedIndices.has(idx));
+    if(candidates.length>0){
+      const {q,idx}=pick(candidates);
+      usedIndices.add(idx);
+      chosen.push({...q});
+    } else {
+      // 该subtype用完了，从同组的其他subtype找
+      const group=GROUPS.find(g=>g.includes(subtype))||[subtype];
+      const fallback=POOL.map((q,idx)=>({q,idx}))
+        .filter(({q,idx})=>group.includes(getSubtype(q)) && !usedIndices.has(idx));
+      if(fallback.length>0){
+        const {q,idx}=pick(fallback);
+        usedIndices.add(idx);
+        chosen.push({...q});
+      } else {
+        // 全部用完则重置已用索引，重选
+        usedIndices.clear();
+        const any=POOL.map((q,idx)=>({q,idx})).filter(({q})=>getSubtype(q)===subtype);
+        if(any.length>0){const {q,idx}=pick(any);usedIndices.add(idx);chosen.push({...q});}
+      }
+    }
+  });
+
+  // 补齐到5道（防极端情况）
+  while(chosen.length<5){
+    const idx=rnd(0,POOL.length-1);
+    usedIndices.add(idx);
+    chosen.push({...POOL[idx]});
+  }
+
+  // 分配颜色
+  chosen.forEach((q,i)=>q.color=COLORS[i]);
+  return chosen;
+}
+
+// ═══════════════════════════════════════════════════════
+//  渲染
+// ═══════════════════════════════════════════════════════
+function renderAll(){
+  const wrapper=document.getElementById('cardsWrapper');
+  wrapper.innerHTML='';
+  currentSet.forEach((q,i)=>wrapper.appendChild(renderCard(q,i)));
+  wrapper.children[0].classList.add('active');
+}
+
+function renderCard(q,idx){
+  const col=q.color;
+  const hex=HEX[COLORS.indexOf(col)];
+  const light=LIGHTS[COLORS.indexOf(col)];
+  const dark=DARKS[COLORS.indexOf(col)];
+
+  const div=document.createElement('div');
+  div.className='card'; div.id='card-'+idx;
+  div.style.cssText=`--accent:${hex};--accent-dark:${dark};--accent-faint:${light}`;
+
+  const scene=buildScene(q,idx,hex,light);
+  const input=buildInput(q,idx);
+  const steps=q.steps.map(s=>`<div class="step"><div class="step-num" style="background:${hex}">●</div><span>${s}</span></div>`).join('');
+  const expVis=q.expVis?`<div class="exp-vis">${q.expVis}</div>`:'';
+
+  const typeLabels={
+    queue_total:'排队问题',queue_side:'排队推理',
+    divide:'平均分',pattern:'数字规律',
+    balance:'天平思维',height:'比较排序',
+    word:'应用计算',shapes:'图形计数',shapes2:'图形计算',
+    time:'时间推理',grouping:'分组余数'
+  };
+  const label=typeLabels[q.type]||'逻辑思维';
+
+  div.innerHTML=`
+    <div class="q-card" style="background:${light}">
+      <div class="q-num" style="color:${hex}">第 ${idx+1} 题 · ${label}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-emoji">${q.emoji||'🌟'}</div>
+    </div>
+    ${scene}
+    <div class="enc-banner" id="enc${idx}">
+      <div class="enc-icon bounce" id="enc${idx}-icon"></div>
+      <div><span class="enc-main" id="enc${idx}-main"></span><span class="enc-sub" id="enc${idx}-sub"></span></div>
+    </div>
+    <div class="answer-area">${input}</div>
+    <div class="explanation" id="exp${idx}" style="background:${light};border-color:${hex}">
+      <div class="exp-title">💡 解题步骤</div>
+      <div class="steps">${steps}</div>
+      ${expVis}
+    </div>
+    <button class="btn-next" id="next${idx}" onclick="${idx<4?'nextCard('+idx+')':'showFinish()'}">
+      ${idx<4?'下一题 →':'查看结果 🎉'}
+    </button>`;
+  return div;
+}
+
+function buildScene(q,idx,hex,light){
+  if(q.type==='queue_total'||q.type==='queue_side'){
+    // Abstract diagram: show ONLY position labels, not actual people count
+    // For queue_total: show "前面?人" [主角] "后面?人"  — no full lineup
+    // For queue_side: show total bar with highlighted slot
+    if(q.type==='queue_total'){
+      // Show: front arrow + position chip + back arrow, NO full people row
+      return `<div class="scene"><div class="scene-label">位置示意</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 0">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="font-size:11px;font-weight:700;color:#8A8A8A">队伍最前</div>
+            <div style="font-size:22px">🚩</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px">
+            ${Array.from({length:q.frontPos-1},()=>`<div style="width:18px;height:18px;border-radius:50%;background:#E0DBD5;border:2px solid #C0B8B0"></div>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="font-size:28px;filter:drop-shadow(0 0 6px ${hex})">${q.nameEmoji}</div>
+            <div style="font-size:10px;font-weight:800;border-radius:12px;padding:2px 8px;color:white;background:${hex}">${q.name}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px">
+            ${Array.from({length:q.backPos-1},()=>`<div style="width:18px;height:18px;border-radius:50%;background:#E0DBD5;border:2px solid #C0B8B0"></div>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="font-size:11px;font-weight:700;color:#8A8A8A">队伍最后</div>
+            <div style="font-size:22px">🏁</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;width:100%;padding:0 4px">
+          <div style="font-size:11px;font-weight:700;color:${hex}">从前数第 ${q.frontPos} 位</div>
+          <div style="font-size:11px;font-weight:700;color:${hex}">从后数第 ${q.backPos} 位</div>
+        </div>
+      </div>`;
+    } else {
+      // queue_side: show total slots as dots, highlight the known position
+      const total=q.total;
+      const knownPos=q.frontPos; // known front position
+      const dots=Array.from({length:total},(_,i)=>{
+        const pos=i+1;
+        const isMe=pos===knownPos;
+        return `<div style="width:${isMe?28:20}px;height:${isMe?28:20}px;border-radius:50%;
+          background:${isMe?hex:'#E0DBD5'};border:2px solid ${isMe?hex:'#C0B8B0'};
+          display:flex;align-items:center;justify-content:center;font-size:${isMe?11:0}px;
+          font-weight:800;color:white;flex-shrink:0">
+          ${isMe?q.nameEmoji.replace(/[^]/,''):''}
+        </div>`;
+      }).join('');
+      return `<div class="scene"><div class="scene-label">队伍共 ${total} 人</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;padding:4px 0">${dots}</div>
+        <div style="font-size:11px;font-weight:700;color:${hex};margin-top:2px">
+          ${q.name}${q.nameEmoji} 已知位置已标出
+        </div>
+      </div>`;
+    }
+  }
+
+  if(q.type==='divide'){
+    let blocks='';
+    for(let k=0;k<Math.min(q.total,16);k++) blocks+=`<div class="block" style="border-color:${hex}">${q.fruit}</div>`;
+    const more=q.total>16?`<div style="font-size:12px;font-weight:700;color:${hex}">…共${q.total}个</div>`:'';
+    const kidEmojis=['👧','👦','👧','👦','🧒'];
+    let kids='';
+    for(let k=0;k<q.parts;k++) kids+=`<div style="text-align:center;font-size:11px;font-weight:700;color:${hex}">${kidEmojis[k]}<br>第${k+1}人</div>`;
+    return `<div class="scene"><div class="scene-label">${q.total} 个 ${q.fruit}</div>
+      <div class="blocks-row">${blocks}</div>${more}
+      <div style="display:flex;gap:12px;margin-top:3px">${kids}</div>
+    </div>`;
+  }
+
+  if(q.type==='pattern'){
+    const cells=q.seq.map(n=>`<div class="nl-cell" style="border-color:${hex}">${n}</div><div class="nl-dot"></div>`).join('');
+    const qCell=`<div class="nl-cell" style="border-color:${hex};color:${hex};background:${light};font-size:18px">？</div>`;
+    return `<div class="scene"><div class="scene-label">数字格子</div>
+      <div class="number-line">${cells}${qCell}</div>
+    </div>`;
+  }
+
+  if(q.type==='balance'){
+    return `<div class="scene"><div class="scene-label">天平平衡图</div>
+      <div class="scale-wrap">
+        <div class="scale-side">
+          <div class="scale-plate" style="border-color:${hex}">${q.left}</div>
+          <div style="font-size:11px;font-weight:700;color:${hex};margin-top:3px">左边</div>
+        </div>
+        <div style="font-size:28px;align-self:center">⚖️</div>
+        <div class="scale-side">
+          <div class="scale-plate" style="border-color:${hex}">${q.right}</div>
+          <div style="font-size:11px;font-weight:700;color:${hex};margin-top:3px">右边</div>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:#8A8A8A">两边重量相等 ✓</div>
+    </div>`;
+  }
+
+  if(q.type==='height'){
+    const bars=q.kids.map(k=>`<div class="height-col">
+      <div style="font-size:30px;line-height:1">${k.emoji}</div>
+      <div class="height-bar" style="height:${k.h}px;background:${hex};opacity:${0.3+k.h/100}"></div>
+      <div class="height-lbl" style="color:${hex}">${k.name}</div>
+    </div>`).join('');
+    return `<div class="scene"><div class="scene-label">比较图</div>
+      <div class="height-bar-wrap">${bars}</div>
+      <div style="font-size:11px;font-weight:600;color:#8A8A8A">${q.A} > ${q.B} > ${q.C}</div>
+    </div>`;
+  }
+
+  if(q.type==='word'){
+    const fruit=q.text.match(/[🍎🍊🍋🍇🍓🍑🍒🍌🍉🍈]/)?.[0]||'🍎';
+    const a=q.opts?Math.max(...q.opts)-2:5;
+    let vis='';
+    for(let i=0;i<Math.min(a,12);i++) vis+=`<div class="block" style="border-color:${hex}">${fruit}</div>`;
+    return `<div class="scene"><div class="scene-label">示意图</div>
+      <div class="blocks-row">${vis}</div>
+    </div>`;
+  }
+
+  if(q.type==='shapes'||q.type==='shapes2'){
+    let grid='';
+    for(let r=0;r<q.rows;r++){
+      grid+=`<div style="display:flex;gap:5px;justify-content:center">`;
+      for(let c=0;c<q.cols;c++) grid+=`<div class="block" style="border-color:${hex};font-size:18px">${q.shape}</div>`;
+      grid+=`</div>`;
+    }
+    return `<div class="scene"><div class="scene-label">图形</div>${grid}</div>`;
+  }
+
+  if(q.type==='time'){
+    // simple clock drawing with CSS
+    const sh=q.startH%12, sm=q.startM;
+    const eh=q.endH%12, em=q.endM;
+    const handAngle=(h,m)=>({hour:(h*30+m/2)%360, min:m*6});
+    const s=handAngle(sh,sm), e=handAngle(eh,em);
+    const clock=(label,ha,ma,col)=>`<div style="text-align:center">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="30" fill="white" stroke="${col}" stroke-width="3"/>
+        <!-- hour hand -->
+        <line x1="32" y1="32" x2="${32+18*Math.sin(ha*Math.PI/180)}" y2="${32-18*Math.cos(ha*Math.PI/180)}"
+          stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- min hand -->
+        <line x1="32" y1="32" x2="${32+24*Math.sin(ma*Math.PI/180)}" y2="${32-24*Math.cos(ma*Math.PI/180)}"
+          stroke="#555" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="3" fill="${col}"/>
+      </svg>
+      <div style="font-size:11px;font-weight:700;color:${col}">${label}</div>
+    </div>`;
+    return `<div class="scene"><div class="scene-label">时间图</div>
+      <div class="clock-wrap">
+        ${clock('开始时间',s.hour,s.min,hex)}
+        <div style="font-size:22px;font-weight:800;color:#ccc">+${q.addM}分</div>
+        ${clock('结束时间?',e.hour,e.min,'#ccc')}
+      </div>
+    </div>`;
+  }
+
+  if(q.type==='grouping'){
+    let blocks='';
+    for(let k=0;k<Math.min(q.total,20);k++) blocks+=`<div class="block" style="border-color:${hex}">${q.item}</div>`;
+    const more=q.total>20?`<div style="font-size:12px;font-weight:700;color:${hex}">…共${q.total}个</div>`:'';
+    return `<div class="scene"><div class="scene-label">${q.total} 个 ${q.item}</div>
+      <div class="blocks-row">${blocks}</div>${more}
+      <div style="font-size:12px;font-weight:700;color:${hex}">每${q.groupSize}个放一${q.container}</div>
+    </div>`;
+  }
+  return '';
+}
+
+function buildInput(q,idx){
+  // 时间题特殊处理：用MCQ
+  if(q.isTime||q.type==='height'||q.type==='balance'||q.type==='divide'||q.type==='shapes'||q.type==='shapes2'||q.type==='grouping'||q.type==='word'){
+    const opts=q.opts||q.optLabels;
+    const vals=q.type==='height'?q.opts:opts;
+    const labels=q.type==='height'?q.optLabels:opts;
+    const btns=labels.map((label,j)=>`<button class="mcq-btn" onclick="checkMCQ(${idx},this,${JSON.stringify(vals[j])})">${label}</button>`).join('');
+    return `<div class="mcq-grid">${btns}</div><button class="btn-hint full" onclick="showHint(${idx})">我不会 💡</button>`;
+  }
+  // 输入框
+  return `<input class="answer-input" id="ans${idx}" type="number" placeholder="输入数字…" inputmode="numeric">
+    <div class="btn-row">
+      <button class="btn-submit" onclick="checkAnswer(${idx})">✓ 确认答案</button>
+      <button class="btn-hint" onclick="showHint(${idx})">我不会 💡</button>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  答题逻辑
+// ═══════════════════════════════════════════════════════
+const CHEER_OK=[
+  {icon:'🎊',main:'哇！答对啦！',sub:'脑袋瓜真灵，这道题难不倒你！'},
+  {icon:'🌟',main:'太厉害了！全对！',sub:'你真是小小数学家！'},
+  {icon:'🐸',main:'答对了！跳得真准！',sub:'你找到规律了，超棒！'},
+  {icon:'⚖️',main:'逻辑超强！正确！',sub:'天平秘密被你一眼看穿！'},
+  {icon:'🏅',main:'完美！最后一题也对！',sub:'你是逻辑小英雄！'},
+];
+const CHEER_WRONG_GENERIC=[
+  [{icon:'💪',main:'没关系，再试一次！',sub:'仔细看题，你一定能做出来！'},
+   {icon:'🌈',main:'越来越接近了！',sub:'再想一想，相信自己！'},
+   {icon:'🤗',main:'别灰心，加油！',sub:'可以点"我不会"看解析哦～'}],
+];
+const CHEER_HINT=[
+  {icon:'💡',main:'没关系！看完解析更聪明！',sub:'下次遇到这种题一定会做！'},
+  {icon:'🌱',main:'学到了！真棒！',sub:'每一次学习都是进步！'},
+  {icon:'📖',main:'搞明白了吗？太棒了！',sub:'理解了原理，下次肯定会！'},
+  {icon:'🌟',main:'懂了就是进步！',sub:'数学慢慢来，你一定行！'},
+  {icon:'🎓',main:'学会了！了不起！',sub:'坚持练习，越来越强！'},
+];
+
+function checkAnswer(i){
+  const inp=document.getElementById('ans'+i);
+  if(!inp||inp.classList.contains('correct')) return;
+  const v=parseInt(inp.value);
+  if(isNaN(v)){showEnc(i,{icon:'😊',main:'请输入一个数字！',sub:'在框里写上你的答案～'},'#FFF3E0','#CC7A00');return;}
+  if(v===currentSet[i].answer){inp.classList.remove('wrong');inp.classList.add('correct');onCorrect(i);}
+  else{inp.classList.remove('wrong');void inp.offsetWidth;inp.classList.add('wrong');setTimeout(()=>inp.classList.remove('wrong'),400);onWrong(i);}
+}
+
+function checkMCQ(i,btn,val){
+  if(btn.disabled) return;
+  const ans=currentSet[i].answer;
+  if(String(val)===String(ans)){
+    btn.closest('.mcq-grid').querySelectorAll('.mcq-btn').forEach(b=>b.disabled=true);
+    btn.classList.add('correct'); onCorrect(i);
+  } else {
+    btn.disabled=true; btn.classList.add('wrong-ans'); onWrong(i);
+  }
+}
+
+function onCorrect(i){
+  if(!earned[i]){earned[i]=true;stars++;const s=document.getElementById('s'+(stars));s.textContent='🌟';s.classList.add('earned');}
+  showEnc(i,CHEER_OK[i],'#E0FFF5','#1A6A40');
+  document.getElementById('exp'+i).classList.add('show');
+  document.getElementById('next'+i).classList.add('show');
+  markDot(i,true); burst(20);
+}
+
+function onWrong(i){
+  wrongCount[i]++;
+  const pool=CHEER_WRONG_GENERIC[0];
+  showEnc(i,pool[Math.min(wrongCount[i]-1,pool.length-1)],LIGHTS[i]||'#FFE8E8',DARKS[i]||'#CC4444');
+}
+
+function showHint(i){
+  showEnc(i,CHEER_HINT[i],'#FFF8E0','#8A6000');
+  document.getElementById('exp'+i).classList.add('show');
+  document.getElementById('next'+i).classList.add('show');
+  markDot(i,false);
+  document.getElementById('card-'+i).querySelectorAll('.mcq-btn').forEach(b=>b.disabled=true);
+}
+
+function showEnc(i,data,bg,color){
+  const b=document.getElementById('enc'+i);
+  b.style.background=bg;b.style.color=color;
+  document.getElementById('enc'+i+'-icon').textContent=data.icon;
+  document.getElementById('enc'+i+'-main').textContent=data.main;
+  document.getElementById('enc'+i+'-sub').textContent=data.sub;
+  b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+}
+
+function markDot(i,won){
+  const d=document.querySelectorAll('.dot')[i];
+  d.classList.remove('active');d.classList.add('done');
+  d.style.background=won?'#26C281':HEX[i];
+  d.style.borderColor=won?'#26C281':HEX[i];
+  if(won) d.textContent='✓';
+}
+
+function nextCard(i){
+  document.getElementById('card-'+i).classList.remove('active');
+  document.getElementById('card-'+(i+1)).classList.add('active');
+  cur=i+1;
+  document.querySelectorAll('.dot').forEach((d,j)=>{
+    d.classList.toggle('active',j===cur);
+    if(j===cur) d.style.setProperty('--cur',HEX[cur]);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goTo(i){
+  if(i>cur) return;
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('card-'+i).classList.add('active');
+  cur=i;
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showFinish(){
+  document.getElementById('card-4').classList.remove('active');
+  document.getElementById('finish').classList.add('active');
+  document.getElementById('f-stars').textContent='🌟'.repeat(stars)+'⭐'.repeat(5-stars);
+  const fd=[
+    {e:'🌱',t:'完成了！继续加油！',s:'数学很有趣，多练习会越来越棒的！'},
+    {e:'🚀',t:'不错哦！有进步！',s:'答对了不少，下次挑战更多题吧！'},
+    {e:'🎯',t:'很厉害！',s:'逻辑思维真好，再努力就满分啦！'},
+    {e:'🏅',t:'超级棒！差一点满分！',s:'你的思维很强，下次一定全对！'},
+    {e:'🏆',t:'全对！数学小天才！',s:'5题全部答对，你的逻辑思维超强！'},
+  ];
+  const d=fd[Math.min(stars,5)-1]||fd[0];
+  document.getElementById('f-emoji').textContent=d.e;
+  document.getElementById('f-title').textContent=d.t;
+  document.getElementById('f-sub').textContent=d.s;
+  const typeIcons={queue_total:'🧒',queue_side:'🧒',divide:'🍎',pattern:'🔢',balance:'⚖️',height:'🏅',word:'🧮',shapes:'🔷',shapes2:'🔷',time:'⏰',grouping:'📦'};
+  const badges=earned.map((ok,i)=>ok?`<div class="badge">${typeIcons[currentSet[i].type]||'⭐'} 第${i+1}题达人</div>`:'').join('');
+  document.getElementById('f-badges').innerHTML=(stars===5?'<div class="badge">🏆 全对王</div>':'')+badges;
+  for(let i=0;i<120;i++) setTimeout(()=>burst(3),i*25);
+}
+
+function pickNewSet(){
+  closeModal();
+  currentSet=pickSet();
+  reset();
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restartSame(){
+  reset();
+  renderAll();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function reset(){
+  earned=[false,false,false,false,false];
+  stars=0;cur=0;wrongCount=[0,0,0,0,0];
+  for(let i=1;i<=5;i++){const s=document.getElementById('s'+i);s.textContent='⭐';s.className='star';}
+  document.querySelectorAll('.dot').forEach((d,j)=>{
+    d.className='dot';d.textContent=j+1;
+    d.style.background='';d.style.borderColor='';
+    d.style.setProperty('--cur',HEX[j]);
+    if(j===0) d.classList.add('active');
+  });
+  document.getElementById('finish').classList.remove('active');
+}
+
+function burst(n){
+  const cols='#FF6B6B,#FF9F43,#26C281,#5B8CFF,#C56BFF,#FFD700,#FF85C2'.split(',');
+  for(let i=0;i<(n||3);i++){
+    const c=document.createElement('div');c.className='cf';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${.7+Math.random()*.9}s;animation-delay:${Math.random()*.12}s;transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>.5?'50%':'3px'}`;
+    document.body.appendChild(c);c.addEventListener('animationend',()=>c.remove());
+  }
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+// ── 初始化 ──
+currentSet=pickSet();
+renderAll();
+</script>
+</body>
+</html>
